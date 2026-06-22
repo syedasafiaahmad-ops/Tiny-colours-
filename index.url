@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiny Coloring App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f7f9fc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        #app-container {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 100%;
+        }
+
+        /* SVG Canvas */
+        svg {
+            width: 320px;
+            height: 320px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        /* Fillable areas */
+        .colorable {
+            fill: #ffffff;
+            stroke: #2c3e50;
+            stroke-width: 4;
+            stroke-linejoin: round;
+            transition: fill 0.2s ease;
+        }
+
+        .colorable:hover {
+            opacity: 0.85;
+        }
+
+        /* Color Palette */
+        #palette {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 340px;
+        }
+
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .color-swatch.selected {
+            border-color: #2c3e50;
+            transform: scale(1.15);
+        }
+
+        /* Control Buttons */
+        #controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #ff6b81;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Tiny Colors 🎨</h1>
+    
+    <div id="app-container">
+        <!-- Coloring Canvas (SVG Butterfly Drawing) -->
+        <svg viewBox="0 0 200 200" id="canvas">
+            <!-- Background/Outer bounds wrapper -->
+            <!-- Left Upper Wing -->
+            <path class="colorable" d="M 100,90 C 70,20 10,20 20,70 C 25,95 60,100 100,100 Z" />
+            <!-- Right Upper Wing -->
+            <path class="colorable" d="M 100,90 C 130,20 190,20 180,70 C 175,95 140,100 100,100 Z" />
+            <!-- Left Lower Wing -->
+            <path class="colorable" d="M 100,105 C 60,105 30,120 40,150 C 50,175 90,145 100,115 Z" />
+            <!-- Right Lower Wing -->
+            <path class="colorable" d="M 100,105 C 140,105 170,120 160,150 C 150,175 110,145 100,115 Z" />
+            
+            <!-- Wing Details Left -->
+            <circle class="colorable" cx="50" cy="60" r="10" />
+            <circle class="colorable" cx="65" cy="135" r="7" />
+            <!-- Wing Details Right -->
+            <circle class="colorable" cx="150" cy="60" r="10" />
+            <circle class="colorable" cx="135" cy="135" r="7" />
+
+            <!-- Butterfly Body (Center) -->
+            <ellipse class="colorable" cx="100" cy="100" rx="8" ry="45" />
+            <!-- Head -->
+            <circle class="colorable" cx="100" cy="45" r="10" />
+        </svg>
+
+        <!-- Selected color display & options -->
+        <div id="palette">
+            <div class="color-swatch selected" style="background-color: #ff6b6b;" data-color="#ff6b6b"></div>
+            <div class="color-swatch" style="background-color: #4dadf7;" data-color="#4dadf7"></div>
+            <div class="color-swatch" style="background-color: #51cf66;" data-color="#51cf66"></div>
+            <div class="color-swatch" style="background-color: #fcc419;" data-color="#fcc419"></div>
+            <div class="color-swatch" style="background-color: #b07cc6;" data-color="#b07cc6"></div>
+            <div class="color-swatch" style="background-color: #ff922b;" data-color="#ff922b"></div>
+        </div>
+
+        <div id="controls">
+            <button id="clear-btn">Reset 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // Track the currently selected color
+        let currentColor = "#ff6b6b";
+
+        const swatches = document.querySelectorAll('.color-swatch');
+        const canvas = document.getElementById('canvas');
+        const clearBtn = document.getElementById('clear-btn');
+
+        // Handle Palette Selection
+        swatches.forEach(swatch => {
+            swatch.addEventListener('click', () => {
+                // Remove selected class from previous
+                document.querySelector('.color-swatch.selected').classList.remove('selected');
+                // Add to current
+                swatch.classList.add('selected');
+                currentColor = swatch.getAttribute('data-color');
+            });
+        });
+
+        // Handle Tap/Click to Fill Color
+        canvas.addEventListener('click', (e) => {
+            if (e.target.classList.contains('colorable')) {
+                e.target.style.fill = currentColor;
+            }
+        });
+
+        // Reset App
+        clearBtn.addEventListener('click', () => {
+            const shapes = document.querySelectorAll('.colorable');
+            shapes.forEach(shape => {
+                shape.style.fill = '#ffffff';
+            });
+        });
+    </script>
+</body>
+</html>
